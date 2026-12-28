@@ -3,6 +3,7 @@ import copy
 import json
 import re
 import unittest
+import xml.etree.ElementTree as ET
 import tempfile
 from unittest.mock import patch
 from pathlib import Path
@@ -299,6 +300,32 @@ class SafetyTest(unittest.TestCase):
                 html = (out / path).read_text(encoding="utf-8")
                 self.assertNotIn('class="admin-link"', html)
                 self.assertIn(f'rel="canonical" href="{url}{path.removesuffix("index.html")}"', html)
+
+            self.check_search_metadata(out, url)
+
+    def check_search_metadata(self, out, url):
+        verification = build.GOOGLE_VERIFICATION_FILE
+        self.assertEqual((out / verification).read_bytes(), ("google-site-verification: " + verification).encode())
+        home = (out / "index.html").read_text(encoding="utf-8")
+        english = (out / "en/index.html").read_text(encoding="utf-8")
+        self.assertIn("<title>세종대학교 자율주행 동아리 AIV</title>", home)
+        self.assertIn("<title>AIV | Sejong University Autonomous Driving Club</title>", english)
+        self.assertIn('name="description" content="' + build.HOME_DESCRIPTION + '"', home)
+        self.assertIn("Sejong University in Seoul, South Korea", english.split("</head>")[0])
+        data = re.findall(r'<script type="application/ld\+json">(.*?)</script>', home)
+        self.assertEqual(len(data), 1)
+        website, club = json.loads(data[0])["@graph"]
+        self.assertEqual(website["url"], url)
+        self.assertEqual(website["publisher"]["@id"], club["@id"])
+        self.assertTrue((out / club["logo"].removeprefix(url)).is_file())
+        self.assertIn(build.GITHUB, club["sameAs"])
+        sitemap = ET.parse(out / "sitemap.xml")
+        locations = [node.text for node in sitemap.findall(".//{*}loc")]
+        self.assertCountEqual(locations, [
+            url + path.relative_to(out).as_posix().removesuffix("index.html")
+            for folder in (out, out / "en") for path in folder.glob("*.html") if path.name != verification
+        ])
+        self.assertIsNone(sitemap.find(".//{*}lastmod"))
 
     def test_admin_page_is_locked_down(self):
         page = (build.ROOT / "admin" / "index.html").read_text(encoding="utf-8")

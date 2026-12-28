@@ -33,6 +33,12 @@ EMAIL = "sejong.aiv@gmail.com"
 # Link previews (KakaoTalk etc.) and sitemap.xml need it; leave empty until the site is deployed.
 SITE_URL = os.environ.get("SITE_URL", "")  # the Pages workflow sets this from the deployed address
 SITE_NAME = "세종대학교 AIV"
+HOME_TITLE = "세종대학교 자율주행 동아리 AIV"
+HOME_DESCRIPTION = (
+    "세종대학교 AI로봇학과 자율주행 동아리 AIV 공식 홈페이지입니다. "
+    "학생들이 직접 개발한 자율주행 차량과 대회 참가 기록, 기술 세미나 자료, 신입 부원 모집 일정을 확인하세요."
+)
+GOOGLE_VERIFICATION_FILE = "googlebf81b42c425fbc08.html"
 ADDRESS = "서울특별시 광진구 능동로 209 세종대학교 대양AI센터"
 PLACE_QUERY = quote("세종대학교 대양AI센터")
 THUMB_EDGE = 900
@@ -252,6 +258,32 @@ def absolute(path):
     return SITE_URL.rstrip("/") + "/" + path if SITE_URL else path
 
 
+def site_identity():
+    """Identify the club and its official site on the domain homepage."""
+    root = absolute("")
+    club = {
+        "@type": "Organization",
+        "@id": root + "#club",
+        "name": HOME_TITLE,
+        "alternateName": ["AIV", "Autonomous Intelligent Vehicles", "AIV at Sejong University"],
+        "url": root,
+        "logo": absolute("assets/logo1_blue.svg"),
+        "sameAs": [GITHUB, INSTAGRAM],
+        "parentOrganization": {"@type": "CollegeOrUniversity", "name": "세종대학교", "url": "https://www.sejong.ac.kr/"},
+    }
+    website = {
+        "@type": "WebSite",
+        "@id": root + "#website",
+        "url": root,
+        "name": SITE_NAME,
+        "alternateName": [HOME_TITLE, "AIV at Sejong University"],
+        "inLanguage": ["ko", "en"],
+        "publisher": {"@id": club["@id"]},
+    }
+    data = json.dumps({"@context": "https://schema.org", "@graph": [website, club]}, ensure_ascii=False)
+    return '<script type="application/ld+json">' + data.replace("<", "\\u003c") + '</script>'
+
+
 def social_meta(title, description, slug):
     page_url = absolute("" if slug == "index" else slug + ".html")
     tags = [
@@ -275,7 +307,7 @@ def social_meta(title, description, slug):
 
 def shell(title, body, section=None, home=False, description=None, slug="index"):
     menu, mobile = nav_markup(section)
-    page_title = "세종대학교 AIV" if home else f"{title} | 세종대학교 AIV"
+    page_title = HOME_TITLE if home else f"{title} | {SITE_NAME}"
     description = description or "세종대학교 AI로봇학과 자율주행 동아리 AIV의 프로젝트와 활동을 소개합니다."
     header_class = "site-header" if home else "site-header is-solid is-static"
     return f"""<!doctype html>
@@ -917,7 +949,8 @@ class SiteBuilder:
             <a class="btn btn-light" href="recruit.html">모집 안내 보기</a>
           </div>
         </section>"""
-        page("index", "홈", hero + intro + featured + achievements + recent + press_section + join, home=True)
+        page("index", "홈", hero + intro + featured + achievements + recent + press_section + join,
+             home=True, description=HOME_DESCRIPTION)
 
     def featured_projects(self, limit=2):
         """Cards of the featured projects for the home page (the first project when none is marked)."""
@@ -1402,6 +1435,8 @@ def build(output):
     if any(FORM_LINK.search(document) for document in pages.values()):
         raise ContentError("공개 페이지에서 지원서 주소를 발견했습니다.")
 
+    if SITE_URL:
+        pages["index"] = pages["index"].replace("</head>", "  " + site_identity() + "\n</head>", 1)
     texts = {slug + ".html": document for slug, document in pages.items()}
     texts[".nojekyll"] = ""
     texts["build.json"] = json.dumps({"commit": os.environ.get("GITHUB_SHA", "")})
@@ -1410,14 +1445,17 @@ def build(output):
     else:
         # Publish only the visitor site until the organization's editor is connected.
         texts["admin/index.html"] = (ROOT / "sitegen" / "admin-pending.html").read_text(encoding="utf-8")
-        today = date.today().isoformat()
+        # The build date does not represent the last significant change to each page.
         urls = "".join(
-            f"<url><loc>{escape(absolute('' if slug == 'index' else 'en/' if slug == 'en/index' else slug + '.html'))}</loc><lastmod>{today}</lastmod></url>"
+            f"<url><loc>{escape(absolute('' if slug == 'index' else 'en/' if slug == 'en/index' else slug + '.html'))}</loc></url>"
             for slug in pages
         )
         texts["sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
         texts["robots.txt"] = f"User-agent: *\nDisallow: /admin/\nAllow: /\nSitemap: {absolute('sitemap.xml')}\n"
     files = {}
+    # Preserve Search Console verification only on the verified domain, outside the sitemap.
+    if SITE_URL.rstrip("/") == "https://sejong-aiv.github.io":
+        files[GOOGLE_VERIFICATION_FILE] = ROOT / GOOGLE_VERIFICATION_FILE
     folders = ("assets",) if SITE_URL else ("assets", "admin")
     for folder in folders:
         for file in (ROOT / folder).rglob("*"):
