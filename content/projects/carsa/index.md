@@ -21,8 +21,8 @@
     "DQ5cUW_E91O"
   ],
   "links": [],
-  "video": "run.mp4",
-  "video_poster": "poster.webp",
+  "video": "",
+  "video_poster": "",
   "youtube": ""
 }
 ## 대회 개요
