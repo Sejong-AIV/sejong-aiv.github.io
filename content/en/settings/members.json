@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "role": "advisor",
+      "name": "Seonghan Kim",
+      "generation": "",
+      "part": "",
+      "department": "Department of Artificial Intelligence and Robotics",
+      "interests": "",
+      "bio": "AIV faculty advisor",
+      "photo": ""
+    },
+    {
+      "role": "advisor",
+      "name": "Heeseok Shin",
+      "generation": "",
+      "part": "",
+      "department": "Intelligent Drone Convergence Program",
+      "interests": "",
+      "bio": "AIV faculty advisor",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Yeong-u Kim",
+      "generation": "Cohort 3",
+      "part": "Control",
+      "department": "Mechanical Engineering, School of Mechanical and Aerospace Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Su-beom Gwak",
+      "generation": "Cohort 3",
+      "part": "Perception",
+      "department": "Computer Science and Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "So-jeong Park",
+      "generation": "Cohort 3",
+      "part": "Localization",
+      "department": "Department of Artificial Intelligence and Robotics",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Yun-seo Seo",
+      "generation": "Cohort 3",
+      "part": "Planning",
+      "department": "Intelligent Mechatronics Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Ji-min Seo",
+      "generation": "Cohort 3",
+      "part": "Localization",
+      "department": "Mechanical Engineering, School of Mechanical and Aerospace Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Ji-eun Lee",
+      "generation": "Cohort 3",
+      "part": "Perception",
+      "department": "Smart Device Engineering, School of Intelligent Mechatronics Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Seung-hyeon Cha",
+      "generation": "Cohort 3",
+      "part": "Planning",
+      "department": "Unmanned Vehicle Engineering, School of Intelligent Mechatronics Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Jeong-wan Choi",
+      "generation": "Cohort 3",
+      "part": "Perception",
+      "department": "Department of Artificial Intelligence and Robotics",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Ga-yeon Hwang",
+      "generation": "Cohort 3",
+      "part": "Perception",
+      "department": "Department of Artificial Intelligence and Robotics",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Eun-chan Go",
+      "generation": "Cohort 4",
+      "part": "Perception",
+      "department": "Electronics, Information and Communication Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Min-ji Kim",
+      "generation": "Cohort 4",
+      "part": "Perception",
+      "department": "Department of Artificial Intelligence and Robotics",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Beom-yeol Kim",
+      "generation": "Cohort 4",
+      "part": "Planning",
+      "department": "Intelligent Mechatronics Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Seo-yeong Kim",
+      "generation": "Cohort 4",
+      "part": "Planning",
+      "department": "Department of Artificial Intelligence and Robotics",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "So-hui Kim",
+      "generation": "Cohort 4",
+      "part": "Localization",
+      "department": "Computer Science and Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Su-yeon Kim",
+      "generation": "Cohort 4",
+      "part": "Control",
+      "department": "Mechanical Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Yeon-su Kim",
+      "generation": "Cohort 4",
+      "part": "Localization",
+      "department": "Unmanned Vehicle Engineering Major, School of Intelligent Mechatronics Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Si-u Park",
+      "generation": "Cohort 4",
+      "part": "Perception",
+      "department": "Cyber Defense",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Jin-hyeong Park",
+      "generation": "Cohort 4",
+      "part": "Planning",
+      "department": "Mechanical Engineering, School of Mechanical and Aerospace Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Ung-uk Son",
+      "generation": "Cohort 4",
+      "part": "Perception",
+      "department": "Intelligent Mechatronics Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Seung-yeon Yeo",
+      "generation": "Cohort 4",
+      "part": "Localization",
+      "department": "Computer Science and Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Min-gi Choi",
+      "generation": "Cohort 4",
+      "part": "Control",
+      "department": "Smart Device Engineering Major, School of Intelligent Mechatronics Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "Min-jun Choi",
+      "generation": "Cohort 4",
+      "part": "Perception",
+      "department": "Unmanned Vehicle Engineering Major, School of Intelligent Mechatronics Engineering",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    }
+  ]
+}

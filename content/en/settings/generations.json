@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "number": 4,
+      "folder": "AIV-4",
+      "year": 2026,
+      "summary": "From Cohort 4’s first seminar to the 5th International University Students EV Autonomous Driving Competition and AIV Homecoming 2026."
+    },
+    {
+      "number": 3,
+      "folder": "AIV-3",
+      "year": 2025,
+      "summary": "Cohort 3’s regular seminars, autonomous driving hackathon, robot races and mobility racing competition."
+    },
+    {
+      "number": 2,
+      "folder": "AIV-2",
+      "year": 2024,
+      "summary": "Cohort 2’s year included winter seminars, the HL FMA Grand Prize, a MathWorks seminar and recruitment for Cohort 3."
+    },
+    {
+      "number": 1,
+      "folder": "AIV-1",
+      "year": 2023,
+      "summary": "The founding members of Cohort 1 recruiting our first team."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "articles": [
+    {
+      "title": "Sejong University’s AIV team earns back-to-back results in international autonomous driving events",
+      "outlet": "Enews Today",
+      "date": "2026-04-13",
+      "url": "https://www.enewstoday.co.kr/news/articleView.html?idxno=2417908",
+      "image": "/content/images/press/DXvoxP-E8nM-01.webp"
+    },
+    {
+      "title": "Sejong’s AIV wins a 1/5-scale Excellence Award in autonomous mobility racing, advancing smart mobility",
+      "outlet": "The Hankyoreh",
+      "date": "2025-12-15",
+      "url": "https://www.hani.co.kr/arti/economy/biznews/1234680.html",
+      "image": "/content/images/press/DTJ7EZiEw5r-01.webp"
+    },
+    {
+      "title": "Sejong’s AIV wins the International University Students EV Autonomous Driving Competition",
+      "outlet": "University News Network",
+      "date": "2025-07-24",
+      "url": "http://news.unn.net/news/articleView.html?idxno=581688",
+      "image": "/content/images/press/DQrHg4gEydV-01.webp"
+    },
+    {
+      "title": "[Award] Students Min-gyu Gil and Ga-eun Kim win the Grand Prize at the 2024 HL FMA Autonomous Driving Competition",
+      "outlet": "Department of Artificial Intelligence and Robotics, Sejong University",
+      "date": "2024-11-16",
+      "url": "https://air.sejong.ac.kr/bbs_shop/read.htm?me_popup=&auto_frame=&cate_sub_idx=0&search_first_subject=&list_mode=board&board_code=news&search_key=&key=&page=&idx=824431",
+      "image": "/content/images/press/hlfma.webp"
+    }
+  ],
+  "videos": [
+    {
+      "title": "Interview with Sejong University’s SKBS",
+      "channel": "SKBS News · May 2026",
+      "date": "2026-05-29",
+      "url": "https://www.youtube.com/watch?v=2hVOgy2CUAQ&t=478s",
+      "image": "/content/images/press/yt-2hVOgy2CUAQ.webp"
+    },
+    {
+      "title": "2024 Simulink Student Challenge presentation",
+      "channel": "Reinforcement Learning for AMR Control",
+      "date": "2024-12-20",
+      "url": "https://www.youtube.com/watch?v=cgGkNM5VvG4",
+      "image": "/content/images/press/yt-cgGkNM5VvG4.webp"
+    }
+  ]
+}

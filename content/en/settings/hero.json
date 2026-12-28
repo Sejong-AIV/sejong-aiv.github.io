@@ -1,0 +1,40 @@
+{
+  "slides": [
+    {
+      "image": "/content/hero/hero-car.webp",
+      "alt": "Front view of AIV’s 1/2-scale autonomous car at the competition",
+      "focus_x": 50,
+      "focus_y": 55
+    },
+    {
+      "image": "/content/hero/night-side.jpg",
+      "alt": "Team members using a laptop on the 1/2-scale car during a night test",
+      "focus_x": 45,
+      "focus_y": 65
+    },
+    {
+      "image": "/content/hero/DXvoxP-E8nM.jpg",
+      "alt": "AIV members at the booth for the 5th International University Students EV Autonomous Driving Competition",
+      "focus_x": 50,
+      "focus_y": 50
+    },
+    {
+      "image": "/content/hero/DQrHg4gEydV.jpg",
+      "alt": "AIV and the car under the 1/2 Advanced Autonomous Robot Race banner",
+      "focus_x": 45,
+      "focus_y": 62
+    },
+    {
+      "image": "/content/hero/cone-course-night.jpg",
+      "alt": "Members setting up a nighttime cone test outside a campus building",
+      "focus_x": 62,
+      "focus_y": 50
+    },
+    {
+      "image": "/content/hero/Ddx6fJXE7a_.jpg",
+      "alt": "Members of Cohorts 1–4 at AIV Homecoming 2026",
+      "focus_x": 50,
+      "focus_y": 50
+    }
+  ]
+}

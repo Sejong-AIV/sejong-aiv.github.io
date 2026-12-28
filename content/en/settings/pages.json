@@ -1,0 +1,71 @@
+{
+  "home": {
+    "hero_title": "AIV at Sejong University",
+    "hero_text": "We’re an undergraduate club at Sejong University in Seoul, South Korea, where students across majors build autonomous vehicles together.",
+    "intro_title": "We design perception, localization, planning and control systems and test them on real vehicles.",
+    "intro_text": "Founded in 2023, AIV (Autonomous Intelligent Vehicles) brings four engineering groups together to build autonomous driving systems and compete across Korea.",
+    "awards_title": "Competition results",
+    "awards_image": "/content/activity/DTJ7EZiEw5r/01.webp",
+    "awards_alt": "AIV with the Excellence Award at the 2025 Autonomous Mobility Racing Competition",
+    "join_title": "We recruit every fall",
+    "join_text": "Open to all majors. See our eligibility requirements and selection process.",
+    "join_image": "/content/activity/DaHR-gOE8sR/02.webp"
+  },
+  "parts": [
+    {
+      "name": "Perception",
+      "korean": "인지",
+      "text": "We use cameras and LiDAR to detect lanes, cones, signs and traffic lights."
+    },
+    {
+      "name": "Localization",
+      "korean": "측위",
+      "text": "We combine GPS, AHRS and other sensor data to estimate the vehicle’s position and heading."
+    },
+    {
+      "name": "Planning",
+      "korean": "판단",
+      "text": "We plan global and local routes around the map and the task at hand."
+    },
+    {
+      "name": "Control",
+      "korean": "제어",
+      "text": "We adjust steering and speed to follow the planned path."
+    },
+    {
+      "name": "HW",
+      "korean": "하드웨어",
+      "text": "We mount sensors and maintain the vehicle’s electronics and mechanical systems."
+    }
+  ],
+  "about": {
+    "title": "An undergraduate team building self-driving vehicles",
+    "text": "AIV stands for Autonomous Intelligent Vehicles. We’re undergraduates at Sejong University in Seoul, South Korea. We design vehicle hardware and write perception, localization, planning and control software, then test the cars in competitions.",
+    "image": "assets/media/extra/team-test-track",
+    "image_alt": "AIV members gathered in front of the car on a test track",
+    "activities": [
+      {
+        "title": "Projects and competitions",
+        "text": "We compete in simulations and on real tracks with 1/10-, 1/5- and 1/2-scale vehicles. We form teams around the challenges in each event."
+      },
+      {
+        "title": "Regular seminars",
+        "text": "Since March 2024, we’ve held regular project seminars where each group presents its work for the rest of the team to review."
+      },
+      {
+        "title": "Sharing our work",
+        "text": "We exchange ideas with engineers at events such as the MathWorks technical seminar and MATLAB EXPO, and write up what we study and test on our technical blog."
+      }
+    ],
+    "careers": [
+      "Jobs in autonomous driving and vehicle systems at companies including HL Klemove and Suresofttech",
+      "Graduate studies in autonomous driving, AI and image processing at KAIST, Korea University, GIST, Sejong University and other institutions"
+    ]
+  },
+  "leads": {
+    "projects": "Explore the challenges we tackled at each competition and what our members built.",
+    "generations": "A look at daily life and competition prep through each cohort’s Instagram Highlights.",
+    "videos": "Watch interviews and talks on YouTube.",
+    "seminars": "Since March 2024, we’ve held regular seminars for all members in classrooms at Sejong University. We share presentations here when we have permission."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "group": "차량 플랫폼",
+      "title": "ERP42 Racing",
+      "purpose": "Our primary autonomous vehicle for 1/2-scale racing, supported by the lab.",
+      "photo": "/content/images/equipment/erp42-racing.webp",
+      "alt": "ERP42 Racing"
+    },
+    {
+      "group": "차량 플랫폼",
+      "title": "ERP42",
+      "purpose": "We use this platform, supplied by the competition organizers, to test perception, path planning and control.",
+      "photo": "/content/images/equipment/erp42.webp",
+      "alt": "ERP42 3D model"
+    },
+    {
+      "group": "차량 플랫폼",
+      "title": "Henes T870",
+      "purpose": "A compact car for 1/5-scale competitions and campus tests.",
+      "photo": "/content/images/equipment/henes-t870.webp",
+      "alt": "Henes T870 vehicle"
+    },
+    {
+      "group": "센서",
+      "title": "Velodyne VLP-32",
+      "purpose": "3D LiDAR measures the distance and position of nearby objects.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "group": "센서",
+      "title": "Logitech C922 · C930",
+      "purpose": "We use two cameras of each type to detect cones, lanes, signs and traffic lights.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "group": "센서",
+      "title": "u-blox C099-F9P · ArduSimple simpleRTK2B",
+      "purpose": "An RTK GPS receiver estimates vehicle position to within centimeters.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "group": "센서",
+      "title": "STARF-107",
+      "purpose": "An antenna for receiving GPS signals.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "group": "센서",
+      "title": "Xsens MTi-3",
+      "purpose": "An AHRS measures vehicle attitude and heading.",
+      "photo": "",
+      "alt": ""
+    }
+  ]
+}

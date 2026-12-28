@@ -1,0 +1,161 @@
+// The editing schema lives in admin/config.yml (collections, settings files,
+// field labels, hints). This module turns it into what the views need.
+import { load as loadYAML } from 'js-yaml'
+
+const ICONS = { activity: 'car', projects: 'flag', blog: 'pen', seminars: 'slides', news: 'bell', recruit: 'users' }
+
+export async function loadSchema() {
+  const response = await fetch('config.yml', { cache: 'no-store' })
+  if (!response.ok) throw new Error('편집 설정(config.yml)을 불러오지 못했습니다.')
+  const config = loadYAML(await response.text())
+  const collections = config.collections.filter((item) => item.folder).map((item) => ({ ...item, icon: ICONS[item.name] || 'file' }))
+  const site = config.collections.find((item) => item.files)
+  const settings = (site?.files || []).map((item) => ({ ...item, key: item.file.replace(/^content\//, '').replace(/\.json$/, '') }))
+  return { config, collections, settings, backend: config.backend }
+}
+
+/** Collection that a content path belongs to, e.g. content/activity/x/index.md -> activity */
+export function collectionOf(schema, path) {
+  return schema.collections.find((item) => path.startsWith(item.folder + '/'))
+}
+
+export function settingOf(schema, key) {
+  return schema.settings.find((item) => item.key === key || item.file === key)
+}
+
+export function entryPath(collection, slug) {
+  return `${collection.folder}/${slug}/index.md`
+}
+
+export function entryPage(collection, slug) {
+  return (collection.preview_path || '').replace('{{slug}}', slug)
+}
+
+/** Field definitions by name for a collection or a settings file. */
+export function fieldMap(fields) {
+  return Object.fromEntries((fields || []).map((field) => [field.name, field]))
+}
+
+/** Where uploaded images of a settings file go, as a repository folder. */
+export function mediaFolder(setting) {
+  const folder = setting?.media_folder || '/content/images'
+  return folder.replace(/^\//, '')
+}
+
+/** Human label of a content path, for the list of changes. */
+export function describePath(schema, path) {
+  const collection = collectionOf(schema, path)
+  if (collection) {
+    const rest = path.slice(collection.folder.length + 1)
+    const [slug, ...file] = rest.split('/')
+    return { group: collection.label, name: slug, file: file.join('/'), collection, slug }
+  }
+  const setting = schema.settings.find((item) => item.file === path)
+  if (setting) return { group: '사이트 정보', name: setting.label, file: '', setting }
+  const name = path.replace(/^content\//, '')
+  return { group: '파일', name, file: '' }
+}
+
+/**
+ * Problems that would break the site or the build, checked before publishing:
+ * an empty title or date, a value that does not match the field's pattern, a list below its minimum.
+ * Returns [{ label, message }].
+ */
+// widgets whose empty value is a real gap (a switch is never "empty"; lists have their own minimum)
+const MUST_FILL = new Set(['string', 'text', 'image', 'number', 'select', 'datetime'])
+
+export function validate(fields, value, prefix = '') {
+  const problems = []
+  for (const field of fields || []) {
+    const current = value?.[field.name]
+    const label = prefix + field.label
+    const empty = current == null || (typeof current === 'string' && !current.trim()) || (Array.isArray(current) && !current.length)
+    if (field.required !== false && empty && (field.name === 'title' || MUST_FILL.has(field.widget || 'string'))) {
+      problems.push({ label, message: '비어 있습니다.' })
+    }
+    if (!empty && field.widget === 'datetime') {
+      const iso = String(current)
+      const date = new Date(iso)
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso.startsWith('0000') || !Number.isFinite(+date) || date.toISOString().slice(0, 10) !== iso)
+        problems.push({ label, message: '올바른 날짜를 입력하세요.' })
+    }
+    if (!empty && ['url', 'link', 'notice_url'].includes(field.name) && !validLink(current))
+      problems.push({ label, message: '올바른 웹 주소나 사이트 안의 상대 경로를 입력하세요.' })
+    if (field.pattern && typeof current === 'string' && current) {
+      const [source, message] = Array.isArray(field.pattern) ? field.pattern : [field.pattern, '형식이 올바르지 않습니다.']
+      if (!new RegExp(source).test(current)) problems.push({ label, message })
+    }
+    if (field.widget === 'list') {
+      const list = Array.isArray(current) ? current : []
+      if (field.min != null && list.length < field.min) problems.push({ label, message: `최소 ${field.min}개가 필요합니다.` })
+      if (field.fields) list.forEach((item, index) => problems.push(...validate(field.fields, item, `${label} ${index + 1}번 · `)))
+    }
+    if (field.widget === 'object' && field.fields) problems.push(...validate(field.fields, current || {}, `${label} · `))
+  }
+  // an end date before the start date
+  const names = new Set((fields || []).map((field) => field.name))
+  const start = names.has('start') ? value?.start : value?.date
+  if (names.has('end') && value?.end && (!start || value.end < start)) {
+    const end = fields.find((field) => field.name === 'end')
+    problems.push({ label: prefix + end.label, message: start ? '시작일보다 앞섭니다.' : '시작일이 필요합니다.' })
+  }
+  if (names.has('year') && names.has('date') && !value?.date && !value?.year)
+    problems.push({ label: prefix + '날짜', message: '날짜나 연도 중 하나가 필요합니다.' })
+  if (names.has('notice_url') && value?.url)
+    problems.push({ label: '지원서', message: '이전 지원서 주소가 남아 있습니다. 공개 안내 주소만 사용하세요.' })
+  return problems
+}
+
+function validLink(value) {
+  if (typeof value !== 'string' || value.trim() !== value || /^[\\/]|[\\\x00-\x1f]/.test(value)) return false
+  try {
+    if (/^https?:/i.test(value)) return /^https?:\/\/[^/?#]/i.test(value) && !!new URL(value).hostname
+    return !/^[a-z][a-z\d+.-]*:/i.test(value) || /^mailto:/i.test(value)
+  } catch {
+    return false
+  }
+}
+
+// Check text before it reaches the public repository, including the Markdown body.
+export function privateContent(text) {
+  if (/(?:forms\.gle|docs\.google\.com\/(?:a\/[^/]+\/)?forms|forms\.google\.com|form\.naver\.com)(?:[/?#"\s)]|$)/i.test(text))
+    return '지원서 주소를 삭제하고 공개 모집 안내 페이지로 연결하세요.'
+  if (/(?:^|[^\w=])01[016789][-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/.test(text))
+    return '공개할 수 없는 전화번호가 있습니다.'
+  return ''
+}
+
+// Deleting an entry can break an unchanged link in another file. Only read
+// dependent collections when a referenced page is actually being removed.
+export async function checkDeletedLinks(schema, repo) {
+  const removed = new Set()
+  for (const change of repo.changes()) {
+    if (change.kind !== 'deleted' || !change.path.endsWith('/index.md')) continue
+    const { collection, slug } = describePath(schema, change.path)
+    if (collection) removed.add(entryPage(collection, slug))
+  }
+  const problems = []
+  if (!removed.size) return problems
+  const check = (link, where, href) => {
+    const page = link?.split(/[?#]/)[0].replace(/^\.\//, '')
+    if (removed.has(page)) problems.push({ where, href, label: '연결된 글', message: page + ' 링크를 먼저 지워 주세요.' })
+  }
+  for (const name of ['history', 'events', 'recruitment']) {
+    const data = await repo.json('content/settings/' + name + '.json')
+    for (const item of data.items || [data]) {
+      const href = '#/s/' + name
+      if (item.post) check((name === 'recruitment' ? 'recruit-' : 'activity-') + item.post + '.html', item.title, href)
+      check(item.link || item.url, item.title, href)
+    }
+  }
+  for (const [folder, prefix] of [['activity', 'project-'], ['projects', 'activity-']]) {
+    if (![...removed].some((page) => page.startsWith(prefix))) continue
+    for (const path of repo.list('content/' + folder + '/')) {
+      if (!path.endsWith('/index.md')) continue
+      const { meta } = await repo.entry(path)
+      const targets = folder === 'projects' ? meta.activities || [] : [meta.project]
+      for (const target of targets) if (target) check(prefix + target + '.html', meta.title, '#/c/' + folder + '/' + path.split('/')[2])
+    }
+  }
+  return problems
+}

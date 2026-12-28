@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "question": "Can I apply if I’m in a different major?",
+      "answer": "Yes. Cohort 5 was open to all majors. We value initiative, reliability and a willingness to learn new technologies more than your major or past experience."
+    },
+    {
+      "question": "Which group would I join?",
+      "answer": "You’ll join one of four groups based on your interests: Perception, Localization, Planning or Control."
+    },
+    {
+      "question": "How are applicants selected?",
+      "answer": "First, submit a written application via Google Forms. We invite shortlisted applicants to an in-person interview and send the time and location individually."
+    },
+    {
+      "question": "What tools do you use?",
+      "answer": "We use Ubuntu, ROS, MATLAB/Simulink, Python and C/C++. We test in simulation before moving to the vehicle."
+    },
+    {
+      "question": "How long should I plan to stay?",
+      "answer": "We prefer applicants who can commit to at least a year. You may need to work on campus during breaks to prepare for competitions."
+    },
+    {
+      "question": "Where do you post openings?",
+      "answer": "We announce openings on the How to Apply page and on Instagram (@aiv_sejong)."
+    }
+  ]
+}
