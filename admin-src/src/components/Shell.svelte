@@ -89,8 +89,8 @@
         <span class="account-icon"><Icon name="computer" /></span>
         <span class="account-text"><strong>이 PC에서 편집 중</strong><span>content 폴더에 저장</span></span>
       {:else}
-        {#if app.user.avatar}<img class="avatar" src={app.user.avatar} alt="" width="28" height="28" />{:else}<span class="account-icon"><Icon name="github" /></span>{/if}
-        <span class="account-text"><strong>{app.user.name}</strong><span>{app.backend.repo}</span></span>
+        {#if app.user.avatar}<img class="avatar" src={app.user.avatar} alt="" width="28" height="28" />{:else}<span class="account-icon"><Icon name="users" /></span>{/if}
+        <span class="account-text"><strong>{app.user.name}</strong><span>{app.backend.sandbox ? 'PC 연습용' : 'AIV'}</span></span>
       {/if}
       <button class="icon-btn" title="로그아웃" aria-label="로그아웃" disabled={app.publishing || app.repo.publishing} onclick={onsignout}><Icon name="logout" /></button>
     </div>

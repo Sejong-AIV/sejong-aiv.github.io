@@ -5,7 +5,6 @@
   import {loadSchema} from './lib/schema.js'
   import {SessionBackend} from './lib/session.js'
   import {LoginError} from './lib/backend.js'
-  import githubMark from './github-mark-white.svg'
   import Shell from './components/Shell.svelte'
   import Toasts from './components/Toasts.svelte'
 
@@ -17,13 +16,12 @@
   const lab = initial.sandbox
   let state = $state('loading')
   let problem = $state('')
-  let remember = $state(false)
   let ended = $state(false)
   let timer
   let busy = $state(false)
 
   function workspace(client,user) {
-    const key = client.mode === 'shared' ? null : draftKey(client,user)
+    const key = draftKey(client,user)
     const suffix = client.edition === 'en' ? ':en' : ''
     return new Repo(client, key && (lab?'practice:':'') + key + suffix)
   }
@@ -72,11 +70,7 @@
     if ([...workspaces.values()].some(r => r !== app.repo && r.drafts.size && (!r.key || !storage.ok))) event.preventDefault()
   }
   function login() {
-    try {
-      sessionStorage.setItem('aiv-return', location.hash)
-      sessionStorage.setItem('aiv-return-edition', edition)
-    } catch {}
-    location.assign('/auth/login?mode=' + (remember ? 'remember' : 'normal'))
+    location.replace(lab ? '/admin/' : 'https://sejong-aiv.github.io/admin/')
   }
   function expire() {
     ended = true
@@ -102,36 +96,24 @@
       }
       if ([...workspaces.values()].some(repo=>(!repo.key || !storage.ok) && repo.drafts.size)
           && !confirm('기기에 저장하지 못한 초안이 사라집니다. 두 언어에서 모두 로그아웃할까요?')) return
-      if (!expired) await backend.logout()
       clearTimeout(timer)
       for (const repo of workspaces.values()) await repo.close()
       workspaces.clear()
+      state='closing'
+      await tick()
       app.toasts=[]
       app.pendingBuild=app.user=app.repo=app.backend=null
       history.replaceState(null,'','/admin/')
-      location.replace('/admin/')
+      if (expired) login()
+      else location.replace(backend.logoutURL)
     } catch {
       toast('로그아웃이 완료되지 않았습니다. 연결을 확인하고 다시 시도해 주세요.',{error:true})
     } finally { busy=false }
   }
   async function start() {
-    const error = new URL(location.href).searchParams.get('auth')
-    if (error) {
-      history.replaceState(null,'','/admin/')
-      problem = error==='denied' ? '이 계정에는 게시 권한이 없습니다. 관리자 계정으로 다시 로그인하세요.' : '로그인이 취소되었거나 인증 시간이 지났습니다. 다시 시도해 주세요.'
-      state='login'
-      return
-    }
     let repo
     try {
       const user = await backend.login()
-      try {
-        if (sessionStorage.getItem('aiv-return-edition') === 'en') {
-          backend.edition=edition='en'
-          history.replaceState(null,'','/admin/?edition=en'+location.hash)
-        }
-        sessionStorage.removeItem('aiv-return-edition')
-      } catch {}
       app.schema = await loadSchema()
       repo = workspace(backend,user)
       await repo.load()
@@ -140,11 +122,6 @@
       app.backend=backend
       app.repo=repo
       backend.onExpire=expire
-      try {
-        const route=sessionStorage.getItem('aiv-return')
-        sessionStorage.removeItem('aiv-return')
-        if (!location.hash && route?.startsWith('#/')) location.hash=route
-      } catch {}
       if (repo.conflicts().length) toast('원본이 변경된 초안이 있습니다. 게시 전 확인하세요.',{error:true})
       if (repo.key && !storage.ok) toast('초안을 기기에 보관할 수 없습니다.',{error:true})
       state='ready'
@@ -172,9 +149,7 @@
             onclick={()=>switchEdition(code)}>{code==='ko'?'한국어':'English'}</button>
         {/each}
       </div>
-      {#if lab || backend.mode==='shared'}
-        <span>{lab ? 'PC 연습용' : '공용 PC'}{lab && backend.mode==='shared' ? ' · 공용 PC' : ''}{#if lab}<span class="detail"> · 운영 사이트에 반영되지 않습니다</span>{/if}</span>
-      {/if}
+      {#if lab}<span>PC 연습용<span class="detail"> · 운영 사이트에 반영되지 않습니다</span></span>{/if}
       {#if ended}<button onclick={()=>signOut(true)}>로그인 만료 · 나가기</button>{:else if lab}<a href={edition==='ko'?'/':'/en/'} target="_blank" rel="noopener">연습 사이트 보기 ↗</a>{:else}<a href={'https://sejong-aiv.github.io/' + (edition==='en'?'en/':'')} target="_blank" rel="noopener">홈페이지 보기 ↗</a>{/if}
     </div>
     <div class="body"><Shell onsignout={()=>signOut()} /></div>
@@ -184,44 +159,11 @@
     <section aria-labelledby="signin-title">
       <img class="brand" width="68" height="29" src="../assets/logo1_blue.svg" alt="AIV" />
       <h1 id="signin-title">홈페이지 편집실</h1>
-      {#if lab}
-        <p>이 PC의 연습용 복사본입니다. 실제 GitHub 로그인과 운영 사이트 변경은 없습니다.</p>
-      {:else}
-        <details class="access">
-          <summary>
-            <span>홈페이지 저장소에 쓰기 권한이 필요합니다.</span>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </summary>
-          <div class="steps">
-            <h2>권한 받기</h2>
-            <ol>
-              <li>저장소 관리자에게 GitHub 아이디를 알려 주세요.</li>
-              <li>GitHub 초대 메일에서 초대를 수락하세요.</li>
-              <li>이 화면에서 초대받은 계정으로 로그인하세요.</li>
-            </ol>
-            <h2>권한 부여하기 <span>저장소 관리자</span></h2>
-            <ol>
-              <li>홈페이지 저장소의 <a href="https://github.com/Sejong-AIV/sejong-aiv.github.io/settings/access" target="_blank" rel="noopener noreferrer">Settings → Collaborators and teams</a>에서 <b>Add people</b>을 누르세요.</li>
-              <li>GitHub 아이디로 계정을 찾아 Write 권한으로 초대하세요.</li>
-            </ol>
-          </div>
-        </details>
-      {/if}
-      {#if problem}<p class="error" role="alert">{problem}</p>{/if}
-      <label class="remember">
-        <input type="checkbox" bind:checked={remember} />
-        <span>로그인 유지</span>
-        <span class="duration">최대 30일</span>
-      </label>
-      <button class="github-signin" type="button" onclick={login}>
-        <img src={githubMark} width="21" height="21" alt="" />
-        {lab ? 'GitHub 로그인 체험' : 'GitHub로 로그인'}
-      </button>
+      <p class="error" role="alert">{problem || '다시 로그인해 주세요.'}</p>
+      <button class="retry" type="button" onclick={login}>로그인 화면으로</button>
     </section>
   </main>
-{:else}<main aria-busy="true">편집실을 여는 중…</main>{/if}
+{:else}<main aria-busy="true">{state==='closing'?'로그아웃 중…':'편집실을 여는 중…'}</main>{/if}
 <Toasts />
 <style>
   main {
@@ -243,80 +185,11 @@
   }
   .brand { display: block; margin: 0 auto 18px; object-fit: contain; }
   h1 { font-size: 23px; font-weight: 700; line-height: 1.35; letter-spacing: -.045em; }
-  p, summary { color: var(--muted); text-wrap: balance; line-height: 1.55; letter-spacing: -.02em; }
+  p { color: var(--muted); text-wrap: balance; line-height: 1.55; letter-spacing: -.02em; }
   p { margin-top: 8px; overflow-wrap: anywhere; }
-  .access { margin: 5px 0 -7px; }
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    min-height: 36px;
-    cursor: pointer;
-    list-style: none;
-    border-radius: 6px;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary svg { flex: none; }
-  @media (max-width: 360px) { summary { font-size: 13px; } }
-  summary:hover, .access[open] summary { color: var(--accent); }
-  .access[open] svg { transform: rotate(180deg); }
-  .steps {
-    margin: 6px 0 14px;
-    padding: 16px;
-    text-align: left;
-    color: var(--text);
-    background: var(--bg);
-    border-radius: 10px;
-    font-size: 13px;
-    line-height: 1.6;
-    letter-spacing: -.015em;
-    overflow-wrap: anywhere;
-  }
-  .steps h2 { font-size: 14px; font-weight: 650; }
-  .steps h2 span { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
-  .steps ol { margin: 6px 0 0; padding-left: 1.45em; }
-  .steps li + li { margin-top: 4px; }
-  .steps ol + h2 { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
-  .steps b { white-space: nowrap; }
-  .steps a { font-weight: 600; text-underline-offset: 3px; }
-  .error { margin-top: 14px; color: var(--danger); }
-  .remember {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 18px 0 6px;
-    min-height: 40px;
-    width: fit-content;
-    cursor: pointer;
-    color: var(--text);
-    font-weight: 500;
-    user-select: none;
-  }
-  .remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-  .duration { font-size: 13px; color: var(--muted); font-weight: 400; }
-  .github-signin {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 16px;
-    background: #1f2328;
-    color: #fff;
-    border: 1px solid #15191e;
-    border-radius: 10px;
-    box-shadow: 0 1px 2px #0e1a2f16, inset 0 1px #ffffff12;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -.015em;
-  }
-  .github-signin img { object-fit: contain; }
-  @media (hover:hover) { .github-signin:hover { background: #32373d; } }
-  @media (prefers-reduced-motion:no-preference) { .github-signin { transition: background-color 140ms ease; } }
-  .github-signin:active { background: #101418; }
-  summary:focus-visible, .github-signin:focus-visible, .remember input:focus-visible { outline: 3px solid #3973c1; outline-offset: 3px; }
+  .error { margin: 16px 0; color: var(--danger); }
+  .retry { background: #102e57; color: white; border: 0; padding: 12px 20px; border-radius: 24px; cursor: pointer; }
+  .retry:focus-visible { outline: 3px solid #3973c1; outline-offset: 3px; }
   .session{height:100%;display:flex;flex-direction:column}
   .body{flex:1;min-height:0}
   .bar{background:#102e57;color:white;font-size:12px;display:flex;justify-content:space-between;align-items:center;padding:7px 14px;gap:12px;word-break:keep-all}

@@ -186,6 +186,14 @@ test('a successful commit followed by a failed tree read is not published twice'
   await repo.close()
 })
 
+test('Access drafts use a separate per-account namespace without storing email', () => {
+  const backend = {kind:'github', identity:'access', repo:'club/site', branch:'main'}
+  const a = draftKey(backend, {id:'a'.repeat(64),name:'member@example.invalid'})
+  assert.ok(a.startsWith('access:club/site:main:user:') && !a.includes('@'))
+  assert.notEqual(a, draftKey(backend, {id:'b'.repeat(64)}))
+  assert.throws(() => draftKey(backend, {id:12}))
+})
+
 test('legacy drafts, accounts and shared PC sessions stay separate', async () => {
   const { open, backend } = fixture()
   const legacy = 'github:club/site:main'

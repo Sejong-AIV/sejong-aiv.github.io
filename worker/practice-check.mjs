@@ -1,25 +1,26 @@
-// HTTP integration test for the isolated loopback practice copy only.
+// Run against the disposable test lab only, never against the user preview.
 import assert from 'node:assert/strict'
 import {randomBytes} from 'node:crypto'
-const origin='http://127.0.0.1:8790'
+const origin='http://127.0.0.1:8793'
 const run=(path,options={})=>fetch(new URL(path,origin),{...options,redirect:'manual'})
-const extract=r=>r.headers.getSetCookie().at(-1).split(';')[0]
-const start=await run('/auth/login?mode=normal')
-const practice=new URL(start.headers.get('location'))
-assert.equal(practice.origin,origin)
-assert.equal(practice.pathname,'/practice')
-const accept=await run(practice,{method:'POST',headers:{origin},body:'role=owner'})
-const back=new URL(accept.headers.get('location'))
-assert.equal(back.origin,origin)
-const result=await run(back,{headers:{cookie:extract(start)}})
+const entry=await (await run('/admin/')).text()
+assert.ok(entry.includes('Google로 로그인') && !entry.includes('GitHub') && !entry.includes('checkbox'))
+assert.match(await (await run('/practice')).text(), /name="referrer" content="same-origin"/)
+assert.equal((await run('/practice',{method:'POST',headers:{origin:'null'},body:'account=one'})).status,403)
+const choose=account=>run('/practice',{method:'POST',headers:{origin},body:'account='+account})
+assert.equal((await choose('visitor')).status,403)
+const result=await choose('one')
 assert.equal(result.headers.get('location'),'/admin/')
-const cookie=extract(result)
-async function call(action,body={}){
-  const res=await run('/api/'+action,{method:'POST',headers:{cookie,origin,'X-AIV-User':'10001','X-AIV-Editor':'2','content-type':'application/json'},body:JSON.stringify(body)})
+const cookie=result.headers.getSetCookie()[0].split(';')[0]
+let user=''
+async function call(action,body={}) {
+  const res=await run('/api/'+action,{method:'POST',headers:{cookie,origin,'X-AIV-User':user,'X-AIV-Editor':'2','content-type':'application/json'},body:JSON.stringify(body)})
   const data=await res.json()
   assert.equal(res.status,200,data.error)
   return data
 }
+user=(await call('session')).user.id
+assert.match(user,/^[a-f0-9]{64}$/)
 const slug='practice-'+randomBytes(6).toString('hex')
 const path='content/news/'+slug+'/index.md'
 const page='/news-'+slug+'.html'
@@ -69,6 +70,7 @@ try {
   for (const edition of ['ko','en']) if (refs[edition]) await publish(edition,null)
   assert.equal((await call('tree')).head,initial.head)
   for (const [url,source] of originals) assert.equal(await html(url),source)
-  await call('logout')
+  await run('/practice/logout',{headers:{cookie}})
+  assert.equal((await run('/api/session',{method:'POST',headers:{origin,cookie}})).status,401)
   console.log('Both editions restored; signed out')
 }

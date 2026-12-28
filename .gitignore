@@ -12,6 +12,8 @@ __pycache__/
 
 # admin editor dependencies (npm install inside admin-src/)
 /admin-src/node_modules/
+/worker/node_modules/
+/worker/dist/
 
 # Local credentials and databases must never be published.
 .env

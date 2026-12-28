@@ -1,15 +1,16 @@
-// Package the dashboard upload as one ES module, without local emulators or secrets.
-import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
+// Package only the compiled editor. Keep source, secrets and the local simulator out of static assets.
+import {copyFileSync,mkdirSync,readFileSync,rmSync,readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
-const root=import.meta.dirname
-const source=readFileSync(resolve(root,'index.mjs'),'utf8')
-const util=readFileSync(resolve(root,'../admin-src/src/lib/util.js'),'utf8')
-const parser=util.match(/export function parseEntry\(text\) \{[\s\S]*?\n\}/)?.[0]
-if(!parser) throw Error('Check parseEntry before deploying')
-const script=source.replace(/^import \{ parseEntry \} from .*$/m,()=>parser)
-  .replace(/^export (?!default )/gm,'').replaceAll('\r\n','\n').trimEnd()
-if(/^import /m.test(script)) throw Error('Unexpected dependency')
-const dir=resolve(process.argv[2]||resolve(root,'../.cache/worker'))
-mkdirSync(dir,{recursive:true})
-writeFileSync(resolve(dir,'worker.mjs'),script)
-console.log('worker.mjs',script.length,'characters',script.split('\n').length,'lines')
+const from=resolve(import.meta.dirname,'../admin')
+const out=resolve(import.meta.dirname,'dist/assets/admin')
+const html=readFileSync(resolve(from,'index.html'),'utf8')
+if (!html.includes('name="aiv-version" content="session-v2"') || !html.includes('./app/'))
+  throw Error('Run npm run build in admin-src first')
+const names=readdirSync(resolve(from,'app'),{withFileTypes:true})
+if (!names.every(f=>f.isFile() && /^[\w.-]+\.(?:js|css|woff2?|svg|png|wasm)$/.test(f.name)))
+  throw Error('Unexpected file in admin/app')
+rmSync(out,{recursive:true,force:true})
+mkdirSync(out,{recursive:true})
+mkdirSync(resolve(out,'app'),{recursive:true})
+for (const file of ['index.html','config.yml',...names.map(f=>'app/'+f.name)]) copyFileSync(resolve(from,file),resolve(out,file))
+console.log('Editor assets ready:',names.length)

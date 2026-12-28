@@ -182,7 +182,7 @@
       } catch { /* not built yet */ }
     }
     app.pendingBuild = null
-    toast('사이트 반영이 늦어지고 있습니다. GitHub의 Actions 탭을 확인해 주세요.', { error: true })
+    toast('사이트 반영이 늦어지고 있습니다. 잠시 후 홈페이지를 확인하세요.', { error: true })
   }
 
   // Undo discards the whole group. Offer every draft in that group for
@@ -219,7 +219,7 @@
       open = false
       if (app.repo.needsReload) toast('저장은 완료됐지만 파일 목록을 읽지 못했습니다. 다시 게시하지 말고 새로고침해 주세요.', { error: true, duration: 12000 })
       else if (lab) toast('연습본에 저장했습니다. 다른 언어와 운영 사이트에는 반영되지 않습니다.')
-      else toast(local ? '저장했습니다. 미리보기를 다시 만드는 중입니다.' : 'GitHub에 게시했습니다. 배포 결과를 확인하고 있습니다.')
+      else toast(local ? '저장했습니다. 미리보기를 다시 만드는 중입니다.' : '게시했습니다. 홈페이지에 반영 중입니다.')
       if (!lab) waitForSite(result)
       else { app.pendingBuild = {commit:result.commit}; setTimeout(() => { if (app.pendingBuild?.commit === result.commit) app.pendingBuild = null }, 100) }
     } catch (error) {
@@ -254,7 +254,7 @@
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="publish-title">
       <div class="dialog-head">
         <h2 id="publish-title">{lab ? edition + ' 연습본에 게시' : local ? '이 PC에 저장' : '사이트에 게시'}</h2>
-        <p class="muted sub">{lab ? '선택한 언어의 연습본에만 적용됩니다. 다른 언어와 운영 사이트는 바뀌지 않습니다.' : local ? '아래 변경이 content 폴더에 저장되고 미리보기가 다시 만들어집니다.' : '아래 변경이 한 번에 GitHub에 올라가고 1~2분 뒤 사이트에 반영됩니다.'}</p>
+        <p class="muted sub">{lab ? '선택한 언어의 연습본에만 적용됩니다. 다른 언어와 운영 사이트는 바뀌지 않습니다.' : local ? '아래 변경이 content 폴더에 저장되고 미리보기가 다시 만들어집니다.' : '아래 변경 사항을 홈페이지에 게시합니다.'}</p>
       </div>
       <div class="dialog-body">
         <ul class="change-list">

@@ -286,6 +286,7 @@ class SafetyTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 images.photo(path)
 
+    @patch.object(build, "EDITOR_ORIGIN", "")
     def test_organization_pages_exclude_editor(self):
         url = "https://sejong-aiv.github.io/"
         with tempfile.TemporaryDirectory() as folder, patch.object(build, "SITE_URL", url):
@@ -326,6 +327,24 @@ class SafetyTest(unittest.TestCase):
             for folder in (out, out / "en") for path in folder.glob("*.html") if path.name != verification
         ])
         self.assertIsNone(sitemap.find(".//{*}lastmod"))
+
+    @patch.object(build, "SITE_URL", "https://sejong-aiv.github.io/")
+    @patch.object(build, "EDITOR_ORIGIN", "https://editor.example.org")
+    def test_public_login_is_only_a_link_to_the_access_protected_editor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "public"
+            build.build(out)
+            login = (out / "admin/index.html").read_text(encoding="utf-8")
+            self.assertEqual(sorted(p.name for p in (out / "admin").iterdir()), ["google-g.png", "index.html"])
+            self.assertEqual(login.count("<a "), 1)
+            self.assertIn('href="https://editor.example.org/admin/"', login)
+            self.assertIn("Google로 로그인", login)
+            self.assertIn("noindex", login)
+            for text in ("<script", "<form", "<input", "GitHub", "로그인 유지"):
+                self.assertNotIn(text, login)
+            for path, href in (("index.html", "admin/"), ("en/index.html", "../admin/")):
+                self.assertIn('class="admin-link" href="' + href + '"', (out / path).read_text(encoding="utf-8"))
+            self.check_search_metadata(out, build.SITE_URL)
 
     def test_admin_page_is_locked_down(self):
         page = (build.ROOT / "admin" / "index.html").read_text(encoding="utf-8")

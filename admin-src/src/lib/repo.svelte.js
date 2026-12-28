@@ -42,6 +42,10 @@ export function resolveTarget(target) {
 
 export function draftKey(backend, user) {
   if (backend.kind === 'local') return 'local'
+  if (backend.identity === 'access') {
+    if (typeof user.id !== 'string' || !/^[a-f0-9]{64}$/.test(user.id)) throw new Error('초안 작성자를 확인할 수 없습니다.')
+    return `access:${backend.repo}:${backend.branch}:user:${user.id}`
+  }
   if (!Number.isSafeInteger(user.id)) throw new Error('초안 작성자를 확인할 수 없습니다.')
   return `github:${backend.repo}:${backend.branch}:user:${user.id}`
 }

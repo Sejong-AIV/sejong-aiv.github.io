@@ -3,36 +3,34 @@ import {blobToBase64, ConflictError, LoginError} from './backend.js'
 export class SessionBackend {
   kind = 'github'
   sandbox = document.querySelector('meta[name="aiv-session"]')?.content === 'sandbox'
-  label = this.sandbox ? 'PC 연습본' : 'GitHub'
+  identity = 'access'
+  label = this.sandbox ? 'PC 연습본' : 'AIV'
   publishLabel = this.sandbox ? '연습 게시' : '게시'
   repo = 'Sejong-AIV/sejong-aiv.github.io'
   branch = 'main'
   edition = 'ko'
-  proof = ''
   head = ''
   async call(action, data = {}) {
     const headers = {'X-AIV-Editor':'2', 'Content-Type':'application/json'}
     if (this.uid) headers['X-AIV-User'] = String(this.uid)
-    if (this.proof) headers['X-AIV-Tab'] = this.proof
-    const r = await fetch('/api/' + action, {method:'POST', credentials:'same-origin', redirect:'error', cache:'no-store', headers, body:JSON.stringify({...data,edition:this.edition})})
+    const r = await fetch('/api/' + action, {method:'POST', credentials:'same-origin', redirect:'manual', cache:'no-store', headers, body:JSON.stringify({...data,edition:this.edition})})
+    if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 403 ||
+        !r.headers.get('Content-Type')?.includes('application/json')) {
+      this.onExpire?.()
+      throw new LoginError('로그인이 만료됐거나 편집 권한이 없습니다.')
+    }
     const result = await r.json()
     if (r.status === 409) throw new ConflictError(result.paths || [])
-    if (r.status === 401 || r.status === 403) {
-      this.onExpire?.()
-      throw new LoginError(result.error)
-    }
     if (!r.ok) throw new Error(result.error || '연결할 수 없습니다.')
     return result
   }
   async login() {
     const data = await this.call('session')
-    this.proof = data.proof || ''
     this.uid = data.user.id
-    this.mode = data.mode
     this.expiresAt = data.expiresAt
     return data.user
   }
-  async logout() { await this.call('logout'); this.proof = '' }
+  get logoutURL() { return this.sandbox ? '/practice/logout' : '/cdn-cgi/access/logout' }
   async tree(commit) {
     const result = await this.call('tree',{commit})
     this.head = result.head

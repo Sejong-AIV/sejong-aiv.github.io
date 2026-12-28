@@ -32,6 +32,7 @@ EMAIL = "sejong.aiv@gmail.com"
 # Public address of the deployed site, e.g. "https://sejong-aiv.github.io/".
 # Link previews (KakaoTalk etc.) and sitemap.xml need it; leave empty until the site is deployed.
 SITE_URL = os.environ.get("SITE_URL", "")  # the Pages workflow sets this from the deployed address
+EDITOR_ORIGIN = os.environ.get("EDITOR_ORIGIN", "").strip().rstrip("/")
 SITE_NAME = "세종대학교 AIV"
 HOME_TITLE = "세종대학교 자율주행 동아리 AIV"
 HOME_DESCRIPTION = (
@@ -222,7 +223,7 @@ def nav_markup(current):
 
 
 def footer():
-    editor_link = '' if SITE_URL else '<span class="footer-sep" aria-hidden="true">·</span><a class="admin-link" href="admin/" rel="nofollow">관리자</a>'
+    editor_link = '' if SITE_URL and not EDITOR_ORIGIN else '<span class="footer-sep" aria-hidden="true">·</span><a class="admin-link" href="admin/" rel="nofollow">관리자</a>'
     links = [
         (INSTAGRAM, "instagram", "인스타그램", "@aiv_sejong"),
         (GITHUB, "github", "GitHub", "Sejong-AIV"),
@@ -1443,8 +1444,14 @@ def build(output):
     if not SITE_URL:
         texts["admin/config.yml"] = admin_config()
     else:
-        # Publish only the visitor site until the organization's editor is connected.
-        texts["admin/index.html"] = (ROOT / "sitegen" / "admin-pending.html").read_text(encoding="utf-8")
+        # The login page has no script or credential fields. Access protects the separate editor.
+        if EDITOR_ORIGIN:
+            if not re.fullmatch(r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+", EDITOR_ORIGIN):
+                raise ValueError("EDITOR_ORIGIN must be an HTTPS origin")
+            login = (ROOT / "sitegen" / "admin-login.html").read_text(encoding="utf-8")
+            texts["admin/index.html"] = login.replace("{{LOGIN_URL}}", EDITOR_ORIGIN + "/admin/")
+        else:
+            texts["admin/index.html"] = (ROOT / "sitegen" / "admin-pending.html").read_text(encoding="utf-8")
         # The build date does not represent the last significant change to each page.
         urls = "".join(
             f"<url><loc>{escape(absolute('' if slug == 'index' else 'en/' if slug == 'en/index' else slug + '.html'))}</loc></url>"
@@ -1453,6 +1460,8 @@ def build(output):
         texts["sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
         texts["robots.txt"] = f"User-agent: *\nDisallow: /admin/\nAllow: /\nSitemap: {absolute('sitemap.xml')}\n"
     files = {}
+    if SITE_URL and EDITOR_ORIGIN:
+        files["admin/google-g.png"] = ROOT / "sitegen" / "google-g.png"
     # Preserve Search Console verification only on the verified domain, outside the sitemap.
     if SITE_URL.rstrip("/") == "https://sejong-aiv.github.io":
         files[GOOGLE_VERIFICATION_FILE] = ROOT / GOOGLE_VERIFICATION_FILE

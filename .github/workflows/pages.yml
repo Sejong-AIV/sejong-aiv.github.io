@@ -36,6 +36,7 @@ jobs:
         run: python -X utf8 -m unittest -q test_build
       - name: Build
         env:
+          EDITOR_ORIGIN: ${{ vars.EDITOR_ORIGIN }}
           SITE_URL: ${{ steps.pages.outputs.base_url }}/
         run: python -X utf8 build.py
       - uses: actions/upload-pages-artifact@v3

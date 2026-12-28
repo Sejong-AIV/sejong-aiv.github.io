@@ -3,9 +3,9 @@ import './app.css'
 import SessionApp from './SessionApp.svelte'
 
 const target = document.getElementById('app')
-const editor = import.meta.env.VITE_EDITOR_ORIGIN || ''
+const session = document.querySelector('meta[name="aiv-session"]')?.content
 const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-if ((editor && location.origin === editor) || (local && document.querySelector('meta[name="aiv-session"]'))) {
+if ((!local && session === 'access') || (local && session === 'sandbox')) {
   mount(SessionApp, { target })
 } else if (local && (document.querySelector('meta[name="aiv-local"]')?.content || import.meta.env.DEV)) {
   import('./App.svelte').then(({ default: App }) => mount(App, { target }))
